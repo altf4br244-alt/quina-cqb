@@ -1,0 +1,55 @@
+name: Gerar APK Quina CQB
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Preparar pasta web e instalar Capacitor
+        run: |
+          mkdir -p www
+          cp *.html www/ 2>/dev/null || true
+          cp *.js www/ 2>/dev/null || true
+          cp *.css www/ 2>/dev/null || true
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/status-bar
+          npx cap init "Quina CQB" "com.quinacqb.game" --web-dir www
+          npx cap add android
+
+      - name: Ativar tela cheia e travar tela deitada
+        run: |
+          sed -i 's/Theme.AppCompat.Light.DarkActionBar/Theme.AppCompat.Light.NoActionBar.Fullscreen/g' android/app/src/main/res/values/styles.xml
+          sed -i 's/Theme.AppCompat.DayNight.NoActionBar/Theme.AppCompat.DayNight.NoActionBar.Fullscreen/g' android/app/src/main/res/values/styles.xml
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
+
+      - name: Compilar APK de Debug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Salvar APK gerado
+        uses: actions/upload-artifact@v4
+        with:
+          name: quina-cqb-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          

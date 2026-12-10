@@ -18,11 +18,14 @@ jobs:
         with:
           node-version: 20
 
-      - name: Configurar Java 21
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Preparar pasta web e instalar Capacitor
         run: |
@@ -37,8 +40,7 @@ jobs:
 
       - name: Ativar tela cheia e travar tela deitada
         run: |
-          sed -i 's/Theme.AppCompat.Light.DarkActionBar/Theme.AppCompat.Light.NoActionBar.Fullscreen/g' android/app/src/main/res/values/styles.xml
-          sed -i 's/Theme.AppCompat.DayNight.NoActionBar/Theme.AppCompat.DayNight.NoActionBar.Fullscreen/g' android/app/src/main/res/values/styles.xml
+          sed -i 's|</style>|    <item name="android:windowFullscreen">true</item>\n    </style>|g' android/app/src/main/res/values/styles.xml
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
 
       - name: Compilar APK de Debug
@@ -52,3 +54,4 @@ jobs:
         with:
           name: quina-cqb-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
